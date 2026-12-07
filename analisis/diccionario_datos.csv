@@ -5,6 +5,7 @@ solicitudes.csv,inicio,fecha-hora,,Ingreso de la llamada a la cola; primer mensa
 solicitudes.csv,primera_respuesta,fecha-hora,vacío si no hubo,Primera intervención humana o del asistente que atiende el pedido (sin saludos ni mensajes automáticos),S1
 solicitudes.csv,cita_registrada,fecha-hora,vacío si no hubo,Registro de la cita en el ERP (posterior al pago),P1 S2
 solicitudes.csv,cierre,fecha-hora,,Fin de la llamada o de la conversación,censura
+solicitudes.csv,fecha_cita,fecha,,Día para el que se dio la cita (vacío si no hubo cita),B2
 solicitudes.csv,canal_inicio,categoría,telefono|mensajeria|asistente|presencial,Canal de la solicitud (presencial = serie de control),todos
 solicitudes.csv,estado_final,categoría,con_cita|sin_cita|pendiente|no_atendido,Resultado registrado en el ERP,S2 S3
 solicitudes.csv,en_horario,0/1,,1 si el ingreso fue entre 08:00 y 16:59,covariable A5

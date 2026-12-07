@@ -124,6 +124,8 @@ def preparar(raw: pd.DataFrame, ini_pre, fin_pre, ini_post, fin_post, censura: s
     # dato faltante filtraría el desenlace al modelo, por eso se imputa con la proporción observada
     df["paciente_nuevo"] = df.paciente_nuevo.fillna(df.paciente_nuevo.mean())
     df["remoto"] = (df.canal_inicio != "presencial").astype(int)
+    if "fecha_cita" in df:   # días entre la solicitud y la fecha para la que se dio la cita
+        df["dias_consulta"] = (pd.to_datetime(df.fecha_cita, errors="coerce") - df.inicio.dt.normalize()).dt.days
     return df
 
 
@@ -264,9 +266,17 @@ def tabla_balance(df: pd.DataFrame, valid: pd.DataFrame) -> pd.DataFrame:
     filas.append(("Datos faltantes: tipo / edad / sexo, n",
                   f"{int(a.tipo_desconocido.sum())} / {int(a.edad.isna().sum())} / {int(a.sexo.isna().sum())}",
                   f"{int(b.tipo_desconocido.sum())} / {int(b.edad.isna().sum())} / {int(b.sexo.isna().sum())}", "—"))
+    sa, sb = a.groupby("semana").size(), b.groupby("semana").size()
+    filas.append(("Solicitudes remotas por semana, mediana (RIC)", med_ric(sa, 0), med_ric(sb, 0), "—"))
+    filas.append(("Solicitudes remotas en la primera / última semana, n",
+                  f"{sa.iloc[0]} / {sa.iloc[-1]}", f"{sb.iloc[0]} / {sb.iloc[-1]}", "—"))
     pres = df[df.remoto == 0]
     filas.append(("Solicitudes presenciales por semana, mediana (RIC)", med_ric(pres[pres.post == 0].groupby("semana").size(), 0),
                   med_ric(pres[pres.post == 1].groupby("semana").size(), 0), "—"))
+    if "dias_consulta" in df:   # oferta de citas: no cambió si los días hasta la consulta se mantienen
+        for nom, g in (("remotas", r), ("presenciales (control)", pres)):
+            filas.append((f"Días hasta la consulta, solicitudes {nom} con cita, mediana (RIC)",
+                          med_ric(g[g.post == 0].dias_consulta, 0), med_ric(g[g.post == 1].dias_consulta, 0), "—"))
     v = {p: wilson(int(g.coincide.sum()), len(g)) for p, g in valid.groupby("periodo")}
     filas.append(("Solicitudes concordantes con el sistema de origen (30 por periodo), % (IC95 %)",
                   fmt_ci(*v["previo"], d=1, pct=True), fmt_ci(*v["posterior"], d=1, pct=True), "—"))

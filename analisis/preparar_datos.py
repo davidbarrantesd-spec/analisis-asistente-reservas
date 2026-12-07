@@ -44,6 +44,13 @@ def a_fecha_hora(fecha, hora):
     return pd.Timestamp.combine(f.date(), hora)
 
 
+def a_fecha(valor):
+    """Fecha de la cita: puede venir como fecha de Excel o como texto dd/mm/aaaa; vacía si no hubo cita."""
+    if pd.isna(valor):
+        return pd.NaT
+    return pd.to_datetime(valor, dayfirst=True).normalize()
+
+
 def solicitudes(origen: Path) -> pd.DataFrame:
     partes = []
     for archivo, periodo in (("AS IS - DATOS.xlsx", "previo"), ("TO BE - DATOS.xlsx", "posterior")):
@@ -53,6 +60,7 @@ def solicitudes(origen: Path) -> pd.DataFrame:
         for col, src in (("inicio", "Hora de ingreso"), ("primera_respuesta", "Hora de primera respuesta"),
                          ("cita_registrada", "Hora de registro de la cita"), ("cierre", "Hora de cierre")):
             out[col] = [a_fecha_hora(f, h) for f, h in zip(d["Fecha de la solicitud"], d[src])]
+        out["fecha_cita"] = [a_fecha(x) for x in d["Fecha de la cita"]]
         out["canal_inicio"] = d["Canal"].map(CANAL).values
         out["estado_final"] = d["Resultado"].map(ESTADO).values
         hora = out["inicio"].dt.hour
