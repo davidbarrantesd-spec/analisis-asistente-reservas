@@ -36,21 +36,25 @@ Verificación (Tabla 3): cumple criterios = True
 
 ## tabla5_balance
 
-| Característica                                                                 | Previo             | Posterior          | DME   |
-|:-------------------------------------------------------------------------------|:-------------------|:-------------------|:------|
-| Solicitudes remotas analizadas, n                                              | 837                | 1075               | —     |
-| Fuera del horario de admisión, %                                               | 12,8               | 30,6               | 0,44  |
-| Fin de semana, %                                                               | 19,5               | 25,0               | 0,13  |
-| Paciente nuevo, %                                                              | 34,3               | 34,2               | -0,00 |
-| Especialidad: Medicina general, %                                              | 21,9               | 21,3               | -0,01 |
-| Especialidad: Pediatría, %                                                     | 12,9               | 11,2               | -0,05 |
-| Especialidad: Ginecología, %                                                   | 9,3                | 12,1               | 0,09  |
-| Especialidad: Otras especialidades, %                                          | 55,9               | 55,4               | -0,01 |
-| Edad, mediana (RIC)                                                            | 42 (24–57)         | 42 (25–58)         | 0,03  |
-| Sexo femenino, %                                                               | 59,9               | 64,1               | 0,09  |
-| Datos faltantes: tipo / edad / sexo, n                                         | 26 / 34 / 27       | 17 / 36 / 17       | —     |
-| Solicitudes presenciales por semana, mediana (RIC)                             | 38 (34–39)         | 29 (28–31)         | —     |
-| Solicitudes concordantes con el sistema de origen (30 por periodo), % (IC95 %) | 100,0 (88,6–100,0) | 100,0 (88,6–100,0) | —     |
+| Característica                                                                     | Previo             | Posterior          | DME   |
+|:-----------------------------------------------------------------------------------|:-------------------|:-------------------|:------|
+| Solicitudes remotas analizadas, n                                                  | 837                | 1075               | —     |
+| Fuera del horario de admisión, %                                                   | 12,8               | 30,6               | 0,44  |
+| Fin de semana, %                                                                   | 19,5               | 25,0               | 0,13  |
+| Paciente nuevo, %                                                                  | 34,3               | 34,2               | -0,00 |
+| Especialidad: Medicina general, %                                                  | 21,9               | 21,3               | -0,01 |
+| Especialidad: Pediatría, %                                                         | 12,9               | 11,2               | -0,05 |
+| Especialidad: Ginecología, %                                                       | 9,3                | 12,1               | 0,09  |
+| Especialidad: Otras especialidades, %                                              | 55,9               | 55,4               | -0,01 |
+| Edad, mediana (RIC)                                                                | 42 (24–57)         | 42 (25–58)         | 0,03  |
+| Sexo femenino, %                                                                   | 59,9               | 64,1               | 0,09  |
+| Datos faltantes: tipo / edad / sexo, n                                             | 26 / 34 / 27       | 17 / 36 / 17       | —     |
+| Solicitudes remotas por semana, mediana (RIC)                                      | 140 (128–151)      | 178 (165–196)      | —     |
+| Solicitudes remotas en la primera / última semana, n                               | 154 / 115          | 142 / 213          | —     |
+| Solicitudes presenciales por semana, mediana (RIC)                                 | 38 (34–39)         | 29 (28–31)         | —     |
+| Días hasta la consulta, solicitudes remotas con cita, mediana (RIC)                | 5 (3–9)            | 5 (3–9)            | —     |
+| Días hasta la consulta, solicitudes presenciales (control) con cita, mediana (RIC) | 6 (3–9)            | 5 (2–9)            | —     |
+| Solicitudes concordantes con el sistema de origen (30 por periodo), % (IC95 %)     | 100,0 (88,6–100,0) | 100,0 (88,6–100,0) | —     |
 
 ## tabla6_primario
 
@@ -82,8 +86,8 @@ Verificación (Tabla 3): cumple criterios = True
 | S1. Primera respuesta, mediana KM (min)                                         | 40,3          | 0,3                       | RT 0,017 (0,013–0,021)                            | <0,001     |
 | S2. Resolución con cita, %                                                      | 70,0          | 85,3                      | OR 3,06 (1,93–4,87); dif. 15,3 pp (11,5 a 19,1)   | <0,001     |
 | S3. No resueltas, %                                                             | 17,4          | 4,9                       | OR 0,13 (0,07–0,26); dif. -12,5 pp (-15,5 a -9,7) | <0,001     |
-| S4. Exactitud: datos informados correctos, % (IC95 %)                           | sin registros | 449/470; 95,5 (93,3–97,1) | —                                                 | —          |
-| S4. Conversaciones sin ningún dato incorrecto, % (IC95 %)                       | sin registros | 82,2 (73,6–88,4)          | —                                                 | —          |
+| S4. Exactitud: datos informados correctos, % (IC95 %)                           | sin registros | 445/465; 95,7 (93,5–97,2) | —                                                 | —          |
+| S4. Conversaciones sin ningún dato incorrecto, % (IC95 %)                       | sin registros | 83,0 (74,5–89,1)          | —                                                 | —          |
 | S4. Concordancia entre revisoras (20 conversaciones, 120 datos): acuerdo; kappa | —             | 97,5 %; κ = 0,92          | —                                                 | —          |
 
 ## tabla9_implementacion
@@ -120,12 +124,12 @@ Verificación (Tabla 3): cumple criterios = True
 
 | Elemento     |   Correcto |   Incorrecto |   No se informó | Exactitud, % (IC95 %)   |
 |:-------------|-----------:|-------------:|----------------:|:------------------------|
-| especialidad |         97 |            1 |               3 | 99,0 (94,4–99,8)        |
-| profesional  |         80 |            5 |              16 | 94,1 (87,0–97,5)        |
-| fecha_hora   |         77 |            4 |              20 | 95,1 (88,0–98,1)        |
-| sede         |         86 |            2 |              13 | 97,7 (92,1–99,4)        |
-| tarifa       |         60 |            4 |              37 | 93,8 (85,0–97,5)        |
-| requisitos   |         49 |            5 |              47 | 90,7 (80,1–96,0)        |
+| especialidad |         96 |            1 |               3 | 99,0 (94,4–99,8)        |
+| profesional  |         79 |            5 |              16 | 94,0 (86,8–97,4)        |
+| fecha_hora   |         77 |            3 |              20 | 96,2 (89,5–98,7)        |
+| sede         |         85 |            2 |              13 | 97,7 (92,0–99,4)        |
+| tarifa       |         59 |            4 |              37 | 93,7 (84,8–97,5)        |
+| requisitos   |         49 |            5 |              46 | 90,7 (80,1–96,0)        |
 
 ## tablaS3_muestra
 

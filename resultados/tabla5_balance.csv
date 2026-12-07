@@ -10,5 +10,9 @@ Característica,Previo,Posterior,DME
 "Edad, mediana (RIC)",42 (24–57),42 (25–58),"0,03"
 "Sexo femenino, %","59,9","64,1","0,09"
 "Datos faltantes: tipo / edad / sexo, n",26 / 34 / 27,17 / 36 / 17,—
+"Solicitudes remotas por semana, mediana (RIC)",140 (128–151),178 (165–196),—
+"Solicitudes remotas en la primera / última semana, n",154 / 115,142 / 213,—
 "Solicitudes presenciales por semana, mediana (RIC)",38 (34–39),29 (28–31),—
+"Días hasta la consulta, solicitudes remotas con cita, mediana (RIC)",5 (3–9),5 (3–9),—
+"Días hasta la consulta, solicitudes presenciales (control) con cita, mediana (RIC)",6 (3–9),5 (2–9),—
 "Solicitudes concordantes con el sistema de origen (30 por periodo), % (IC95 %)","100,0 (88,6–100,0)","100,0 (88,6–100,0)",—
