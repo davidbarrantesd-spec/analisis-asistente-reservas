@@ -1,0 +1,35 @@
+archivo,columna,tipo,valores,descripcion,desenlace
+solicitudes.csv,id_solicitud,texto,,Código de cinco dígitos de la solicitud en el ERP (sin datos personales),todos
+solicitudes.csv,periodo_archivo,categoría,previo|posterior,Archivo de origen (AS IS o TO BE),control
+solicitudes.csv,inicio,fecha-hora,,Ingreso de la llamada a la cola; primer mensaje del paciente; llegada a ventanilla,P1 S1
+solicitudes.csv,primera_respuesta,fecha-hora,vacío si no hubo,Primera intervención humana o del asistente que atiende el pedido (sin saludos ni mensajes automáticos),S1
+solicitudes.csv,cita_registrada,fecha-hora,vacío si no hubo,Registro de la cita en el ERP (posterior al pago),P1 S2
+solicitudes.csv,cierre,fecha-hora,,Fin de la llamada o de la conversación,censura
+solicitudes.csv,canal_inicio,categoría,telefono|mensajeria|asistente|presencial,Canal de la solicitud (presencial = serie de control),todos
+solicitudes.csv,estado_final,categoría,con_cita|sin_cita|pendiente|no_atendido,Resultado registrado en el ERP,S2 S3
+solicitudes.csv,en_horario,0/1,,1 si el ingreso fue entre 08:00 y 16:59,covariable A5
+solicitudes.csv,paciente_nuevo,0/1,vacío si no se sabe,1 si el paciente no tenía historia en la clínica,covariable
+solicitudes.csv,especialidad,texto,15 especialidades,Especialidad solicitada,descriptivo
+solicitudes.csv,especialidad_grupo,categoría,Medicina general|Pediatría|Ginecología|Otras especialidades,Especialidad agrupada,covariable
+solicitudes.csv,edad,entero,,Edad en años cumplidos,descriptivo
+solicitudes.csv,sexo,categoría,Femenino|Masculino,Sexo del paciente,descriptivo
+solicitudes.csv,atendido_por,categoría,Solo el asistente|Solo personal|Asistente y luego personal,Quién atendió la solicitud,I2
+solicitudes.csv,turnos_total,entero,solo asistente,Turnos de la conversación,I3b
+solicitudes.csv,turnos_aclaracion,entero,solo asistente,Turnos con pedido de aclaración,I3b
+solicitudes.csv,texto_libre_llm,0/1,solo asistente,El LLM interpretó al menos un mensaje en texto libre,I3a
+solicitudes.csv,derivada_humano,0/1,solo asistente,El asistente derivó la solicitud a una persona,I2
+solicitudes.csv,motivo_derivacion,categoría,solo asistente,Motivo de la derivación,I2
+solicitudes.csv,derivacion_no_comprension,0/1,solo asistente,Derivación porque el asistente no comprendió la solicitud,I3c
+solicitudes.csv,evento_seguridad,0/1,solo asistente,Error grave en la conversación,I4
+solicitudes.csv,tipo_evento,categoría,solo asistente,Tipo de error grave,I4
+auditoria.csv,id_interaccion,texto,,Código de la conversación auditada,S4
+auditoria.csv,elemento,categoría,especialidad|profesional|fecha_hora|sede|tarifa|requisitos,Elemento verificable,S4
+auditoria.csv,auditor,entero,1|2,Revisora (2 solo en 20 conversaciones),S4 kappa
+auditoria.csv,marca,categoría,Correcto|Incorrecto|No se informó,Marca de la revisora,S4
+auditoria.csv,correcto,0/1,vacío si no se informó,Elemento correcto según la programación del ERP vigente,S4
+exclusiones.csv,motivo,categoría,prueba|duplicado|emergencia|reprogramacion_cancelacion|consulta_sin_pedido,Motivo de exclusión,Fig3
+exclusiones.csv,n,entero,,Solicitudes excluidas por motivo y periodo,Fig3
+validacion_marcas.csv,coincide,0/1,,Todas las variables de la solicitud coinciden con el sistema de origen,Tabla5
+casos_prueba.csv,categoria,texto,a_ ... j_,Categoría del caso de prueba (Tabla 3),OE2
+casos_prueba.csv,correcto,0/1,,Transacción correcta,OE2
+casos_prueba.csv,error_critico,0/1,,Error crítico,OE2
