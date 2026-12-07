@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Si usa este código, cítelo así."
+title: "Código de análisis: asistente híbrido para reservar citas en una clínica privada (serie temporal interrumpida retrospectiva)"
+type: software
+authors:
+  - family-names: Barrantes Delgado
+    given-names: David Jefferson
+  - family-names: Chapoñan Santisteban
+    given-names: Yilmer Justiniano
+license: MIT
