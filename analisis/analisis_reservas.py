@@ -359,6 +359,29 @@ def tabla_exactitud(aud: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(filas, columns=["Elemento", "Correcto", "Incorrecto", "No se informó", "Exactitud, % (IC95 %)"])
 
 
+def tabla_equidad(df: pd.DataFrame) -> pd.DataFrame:
+    """Tabla S4 [B3]. Uso del asistente por grupo de edad y sexo (periodo posterior, solicitudes remotas)."""
+    post = df[(df.post == 1) & (df.remoto == 1)].copy()
+    post["inicio_asistente"] = (post.canal_inicio == "asistente").astype(int)
+    post["grupo_edad"] = pd.cut(post.edad, [-1, 17, 29, 44, 59, 200], labels=["<18", "18–29", "30–44", "45–59", "60 o más"])
+    post["grupo_sexo"] = post.sexo
+    filas = []
+    for var, nom in (("grupo_edad", "Edad en años"), ("grupo_sexo", "Sexo")):
+        for nivel, g in post.groupby(var, observed=True):
+            k, n = int(g.inicio_asistente.sum()), len(g)
+            filas.append((nom, str(nivel), n, k, fmt_ci(*wilson(k, n), d=1, pct=True)))
+        falta = post[post[var].isna()]
+        if len(falta):
+            k, n = int(falta.inicio_asistente.sum()), len(falta)
+            filas.append((nom, "Sin dato", n, k, fmt_ci(*wilson(k, n), d=1, pct=True)))
+        tab = pd.crosstab(post[var].dropna(), post.loc[post[var].notna(), "inicio_asistente"])
+        chi2, pv, gl, _ = stats.chi2_contingency(tab)
+        filas.append((nom, f"Prueba χ² de homogeneidad (gl = {gl})", "", "", f"χ² = {fmt(chi2, 2)}; p " + ("< 0,001" if pv < 0.001 else "= " + fmt(pv, 3))))
+    k, n = int(post.inicio_asistente.sum()), len(post)
+    filas.append(("Total", "Solicitudes remotas del periodo posterior", n, k, fmt_ci(*wilson(k, n), d=1, pct=True)))
+    return pd.DataFrame(filas, columns=["Variable", "Grupo", "Solicitudes remotas, n", "Iniciadas en el asistente, n", "Iniciadas en el asistente, % (IC95 %)"])
+
+
 def tabla_muestra(df: pd.DataFrame, aud: pd.DataFrame) -> pd.DataFrame:
     """Comparación de la muestra auditada con las 915 conversaciones (representatividad)."""
     asis = df[df.canal_inicio == "asistente"].copy()
@@ -509,6 +532,7 @@ def analizar(a) -> None:
     T["tabla10_sensibilidad"] = tabla_sensibilidad(raw, fechas, a.bootstrap, a.semilla)
     T["tablaS2_exactitud"] = tabla_exactitud(aud)
     T["tablaS3_muestra"] = tabla_muestra(df, aud)
+    T["tablaS4_equidad"] = tabla_equidad(df)
     flujo = []
     for p in ("previo", "posterior"):
         g = df[df.periodo == p]
