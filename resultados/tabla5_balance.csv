@@ -1,0 +1,14 @@
+Característica,Previo,Posterior,DME
+"Solicitudes remotas analizadas, n",837,1075,—
+"Fuera del horario de admisión, %","12,8","30,6","0,44"
+"Fin de semana, %","19,5","25,0","0,13"
+"Paciente nuevo, %","34,3","34,2","-0,00"
+"Especialidad: Medicina general, %","21,9","21,3","-0,01"
+"Especialidad: Pediatría, %","12,9","11,2","-0,05"
+"Especialidad: Ginecología, %","9,3","12,1","0,09"
+"Especialidad: Otras especialidades, %","55,9","55,4","-0,01"
+"Edad, mediana (RIC)",42 (24–57),42 (25–58),"0,03"
+"Sexo femenino, %","59,9","64,1","0,09"
+"Datos faltantes: tipo / edad / sexo, n",26 / 34 / 27,17 / 36 / 17,—
+"Solicitudes presenciales por semana, mediana (RIC)",38 (34–39),29 (28–31),—
+"Solicitudes concordantes con el sistema de origen (30 por periodo), % (IC95 %)","100,0 (88,6–100,0)","100,0 (88,6–100,0)",—

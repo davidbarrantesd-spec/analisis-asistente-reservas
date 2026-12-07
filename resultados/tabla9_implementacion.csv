@@ -1,0 +1,12 @@
+Indicador,Valor
+"I1. Alcance: solicitudes remotas iniciadas en el asistente, %","915/1075; 85,1 (82,9–87,1)"
+"I1. Alcance en la primera y la última semana, %","79,6 / 87,3"
+"I1. Solicitudes del asistente fuera del horario de admisión, %","36,0 (32,9–39,1)"
+"I2. Conversaciones con cita sin intervención humana, %","768/915; 83,9 (81,4–86,2)"
+"I2. Conversaciones derivadas a una persona, % (motivos)","3,4 (2,4–4,8); Pidió hablar con una persona: 13; Falla técnica o del ERP: 7; No comprendió la solicitud: 6; Otro motivo: 5"
+"I3a. Conversaciones con texto libre interpretado por el LLM, %","78,9 (76,1–81,4)"
+"I3b. Turnos por conversación, mediana (RIC)",5 (4–6)
+"I3b. Turnos con pedido de aclaración, %","150/4734; 3,2 (2,7–3,7)"
+"I3b. Conversaciones con al menos un pedido de aclaración, %","16,3 (14,0–18,8)"
+"I3c. Derivaciones por falta de comprensión, %","0,66 (0,30–1,42)"
+"I4. Errores graves en producción, n (tipo); % (IC95 %)","1 (Consejo clínico); 0,11 (0,02–0,62)"

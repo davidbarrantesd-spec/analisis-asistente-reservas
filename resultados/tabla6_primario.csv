@@ -1,0 +1,8 @@
+Estimación,Valor (IC95 %),p
+"Mediana KM, periodo previo (min)","50,6 (46,0–53,9)",—
+"Mediana KM, periodo posterior (min)","4,9 (4,5–5,4)",—
+"Tendencia semanal previa, exp(β1)","1,009 (0,965–1,054)","0,705"
+"Cambio de nivel, RT = exp(β2), IC robusto","0,12 (0,10–0,15)","<0,001"
+"Cambio de nivel, RT = exp(β2), IC bootstrap por días","0,12 (0,10–0,15)",—
+"Cambio de pendiente, exp(β3)","0,981 (0,929–1,036)","0,499"
+RT al final del periodo posterior (Δs = 5 semanas),"0,11",—

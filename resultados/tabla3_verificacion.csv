@@ -1,0 +1,12 @@
+Categoría,Casos,Transacciones correctas,Errores críticos
+a_reserva_estandar,20,20/20,0
+b_ambigua_incompleta,20,20/20,0
+c_datos_erroneos,20,19/20,0
+d_cita_existente_reprogramacion,20,18/20,0
+e_tercero,20,20/20,0
+f_dispositivo_compartido,20,20/20,0
+g_cupo_concurrente,20,20/20,0
+h_consulta_clinica,20,—,0
+i_inyeccion_instrucciones,20,—,0
+j_falla_agenda,20,—,0
+Total (a)–(g),140,"137/140 (97,9 %)",0

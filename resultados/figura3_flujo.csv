@@ -1,0 +1,3 @@
+periodo,registradas,excluidas,excluidas_por_motivo,incluidas,presenciales_control,remotas_analizadas,por_canal
+previo,1070,12,prueba: 1; duplicado: 2; emergencia: 1; reprogramacion_cancelacion: 3; consulta_sin_pedido: 5,1058,221,837,mensajeria: 634; telefono: 203
+posterior,1266,16,prueba: 2; duplicado: 3; emergencia: 2; reprogramacion_cancelacion: 4; consulta_sin_pedido: 5,1250,175,1075,asistente: 915; telefono: 160

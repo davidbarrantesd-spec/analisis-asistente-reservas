@@ -1,0 +1,10 @@
+Indicador,Teléfono,WhatsApp,Total remoto,Presencial (control)
+"Solicitudes, n",203,634,837,221
+"Solicitudes por semana, mediana (RIC)",34 (30–39),106 (100–112),140 (128–151),38 (34–39)
+"Fuera del horario de admisión, %","0,0","16,9","12,8","0,0"
+"P1. Tiempo hasta la reserva, mediana KM (IC95 %)","12,6 (11,2–14,7)","59,1 (53,9–65,1)","50,6 (46,0–53,9)","32,5 (29,3–34,2)"
+"S1. Primera respuesta, mediana (RIC)","6,5 (3,9–14,5)","50,2 (32,1–79,8)","39,3 (15,6–68,3)","26,3 (19,5–36,2)"
+"Sin primera respuesta, n",1,104,105,1
+"S2. Resolución con cita, % (IC95 %)","75,4 (69,0–80,8)","68,3 (64,6–71,8)","70,0 (66,8–73,0)","87,3 (82,3–91,1)"
+"S3. No resueltas, % (IC95 %)","4,9 (2,7–8,8)","21,5 (18,4–24,8)","17,4 (15,0–20,2)","5,4 (3,1–9,2)"
+DE de log P1 (con cita),"0,860","0,623","0,924","0,453"

@@ -1,0 +1,10 @@
+Análisis,RT (IC95 %),p,n
+"Principal (Ec. 2), remotas","0,12 (0,10–0,15)","<0,001",1912
+"A1. Regresión segmentada semanal, Newey-West","0,10 (0,09–0,12)","<0,001",12 semanas
+"A2. Solo con cita, Hodges-Lehmann (razón)","0,11 (0,10–0,12)",—,1503
+A3. Sin cita censuradas al final del día,"0,07 (0,05–0,12)","<0,001",1912
+A4. Sin las primeras 2 semanas del periodo posterior,"0,13 (0,10–0,18)","<0,001",1608
+A5. Solo dentro del horario de admisión,"0,14 (0,11–0,17)","<0,001",1476
+A6. Serie comparativa: remotas frente a presencial (razón de RT),"0,11 (0,08–0,15)","<0,001",2308
+C1. Control negativo: solo teléfono,"0,81 (0,56–1,16)","0,245",363
+C2. Control negativo: solo presencial,"1,09 (0,89–1,33)","0,420",396
