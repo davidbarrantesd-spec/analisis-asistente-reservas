@@ -382,6 +382,45 @@ def tabla_equidad(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(filas, columns=["Variable", "Grupo", "Solicitudes remotas, n", "Iniciadas en el asistente, n", "Iniciadas en el asistente, % (IC95 %)"])
 
 
+TIEMPOS_CIF = (10, 30, 60, 120)   # minutos desde el inicio de la solicitud
+
+
+def riesgos_competitivos(df: pd.DataFrame) -> dict:
+    """Incidencia acumulada (Aalen-Johansen) de cita y de cierre sin cita, solicitudes remotas por periodo [B4].
+    Evento 1 = cita registrada; evento 2 = cierre sin cita (evento competitivo); 0 = censura (abierta)."""
+    from lifelines import AalenJohansenFitter
+    r = df[df.remoto == 1].copy()
+    r["tipo_evento"] = np.where(r.e_reserva == 1, 1, np.where(r.cierre.notna(), 2, 0))
+    out = {}
+    for p in (0, 1):
+        g = r[r.post == p]
+        for ev in (1, 2):
+            aj = AalenJohansenFitter(seed=2026, calculate_variance=True)
+            aj.fit(g.t_reserva, g.tipo_evento, event_of_interest=ev)
+            out[(p, ev)] = (aj.cumulative_density_.iloc[:, 0], aj.confidence_interval_, len(g), int((g.tipo_evento == 0).sum()))
+    return out
+
+
+def tabla_riesgos_competitivos(df: pd.DataFrame) -> pd.DataFrame:
+    """Tabla S5 [B4]: incidencia acumulada (%) con IC95 % a 10, 30, 60 y 120 minutos y al final del seguimiento."""
+    cif = riesgos_competitivos(df)
+
+    def en(t, p, ev):
+        s, ci, *_ = cif[(p, ev)]
+        i = s.index[s.index <= t]
+        if len(i) == 0:
+            return "0,0"
+        j = i[-1]
+        return fmt_ci(s.loc[j], ci.loc[j].iloc[0], ci.loc[j].iloc[1], d=1, pct=True)
+    filas = [(f"{t} min", en(t, 0, 1), en(t, 1, 1), en(t, 0, 2), en(t, 1, 2)) for t in TIEMPOS_CIF]
+    filas.append(("Al final del seguimiento", en(1e9, 0, 1), en(1e9, 1, 1), en(1e9, 0, 2), en(1e9, 1, 2)))
+    n = {p: cif[(p, 1)][2] for p in (0, 1)}
+    cens = {p: cif[(p, 1)][3] for p in (0, 1)}
+    filas.append(("n (censuradas)", f"{n[0]} ({cens[0]})", f"{n[1]} ({cens[1]})", f"{n[0]} ({cens[0]})", f"{n[1]} ({cens[1]})"))
+    return pd.DataFrame(filas, columns=["Tiempo desde el inicio", "Cita: previo", "Cita: posterior",
+                                        "Cierre sin cita: previo", "Cierre sin cita: posterior"])
+
+
 def tabla_muestra(df: pd.DataFrame, aud: pd.DataFrame) -> pd.DataFrame:
     """Comparación de la muestra auditada con las 915 conversaciones (representatividad)."""
     asis = df[df.canal_inicio == "asistente"].copy()
@@ -509,6 +548,23 @@ def figuras(df: pd.DataFrame, salida: Path) -> None:
     ax.grid(axis="y", color="#e5e5e5", lw=0.8); ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 0.08))
     fig.tight_layout(); fig.savefig(salida / "figura_serie.png", dpi=300); plt.close(fig)
 
+    # Figura S1 [B4]: incidencia acumulada de cita (línea continua) y de cierre sin cita (discontinua)
+    cif = riesgos_competitivos(df)
+    fig, ax = plt.subplots(figsize=(6.5, 3.8))
+    for p, nom, col in ((0, "Periodo previo", AZUL), (1, "Periodo con asistente", NARANJA)):
+        for ev, ls, et in ((1, "-", "cita"), (2, "--", "cierre sin cita")):
+            s = cif[(p, ev)][0]
+            ax.step(s.index, s.values, where="post", color=col, lw=2, ls=ls, label=f"{nom}: {et}")
+    ax.set_xscale("log"); ax.set_xlim(0.5, 300); ax.set_ylim(0, 1)
+    ax.xaxis.set_major_locator(FixedLocator(tk)); ax.xaxis.set_major_formatter(FixedFormatter([fmt(t, 1) if t < 1 else str(t) for t in tk]))
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlabel("Minutos desde el inicio de la solicitud (escala logarítmica)")
+    ax.set_ylabel("Incidencia acumulada")
+    ax.grid(axis="y", color="#e5e5e5", lw=0.8)
+    ax.legend(frameon=False, loc="upper left", ncol=1, fontsize=8)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: fmt(v, 1)))
+    fig.tight_layout(); fig.savefig(salida / "figuraS1_incidencia.png", dpi=300); plt.close(fig)
+
 
 # ----------------------------------------------------------------------------- principal
 def analizar(a) -> None:
@@ -533,6 +589,7 @@ def analizar(a) -> None:
     T["tablaS2_exactitud"] = tabla_exactitud(aud)
     T["tablaS3_muestra"] = tabla_muestra(df, aud)
     T["tablaS4_equidad"] = tabla_equidad(df)
+    T["tablaS5_riesgos_competitivos"] = tabla_riesgos_competitivos(df)
     flujo = []
     for p in ("previo", "posterior"):
         g = df[df.periodo == p]
@@ -557,7 +614,7 @@ def analizar(a) -> None:
         md += [f"## {nom}", "", t.to_markdown(index=False), ""]
     md += ["## Modelo primario completo (lifelines)", "", "```", m.summary.to_string(), "```"]
     (salida / "resultados.md").write_text("\n".join(md), encoding="utf-8")
-    print(f"Listo: {len(T)} tablas y 2 figuras en {salida.resolve()}")
+    print(f"Listo: {len(T)} tablas y 3 figuras en {salida.resolve()}")
 
 
 def main() -> None:
