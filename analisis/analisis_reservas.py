@@ -219,7 +219,7 @@ def tabla_verificacion(casos: pd.DataFrame, umbral: float = 0.95) -> pd.DataFram
     t = casos[casos.categoria.str[0].isin(list("abcdefg"))]
     k, n = int(t.correcto.sum()), len(t)
     crit = int(casos.error_critico.sum())
-    filas.append(("Total (a)–(g)", n, f"{k}/{n} ({fmt(100*k/n,1)} %)", crit))
+    filas.append(("Total (a)–(g)", n, f"{k}/{n}; " + fmt_ci(*wilson(k, n), d=1, pct=True), crit))  # IC de Wilson [B9]
     out = pd.DataFrame(filas, columns=["Categoría", "Casos", "Transacciones correctas", "Errores críticos"])
     out.attrs["cumple"] = (k / n >= umbral) and crit == 0
     return out
@@ -330,8 +330,8 @@ def tabla_secundarios(df: pd.DataFrame, aud: pd.DataFrame) -> pd.DataFrame:
     s1 = coef_rt(m1, "post")
     s2, s3 = logit_its(r, "resuelta"), logit_its(r, "no_resuelta")
     ph = multipletests([s1[3], s2[3], s3[3]], method="holm")[1]
-    filas = [("S1. Primera respuesta, mediana KM (min)", fmt(km_mediana(a, "t_respuesta", "e_respuesta")[0], 1),
-              fmt(km_mediana(b, "t_respuesta", "e_respuesta")[0], 1), "RT " + fmt_ci(*s1[:3], d=3), fmt_p(ph[0]))]
+    filas = [("S1. Primera respuesta, mediana KM (IC95 %) (min)", fmt_ci(*km_mediana(a, "t_respuesta", "e_respuesta"), d=1),
+              fmt_ci(*km_mediana(b, "t_respuesta", "e_respuesta"), d=1), "RT " + fmt_ci(*s1[:3], d=3), fmt_p(ph[0]))]
     for nom, col, est, p in (("S2. Resolución con cita, %", "resuelta", s2, ph[1]), ("S3. No resueltas, %", "no_resuelta", s3, ph[2])):
         lo, hi = confint_proportions_2indep(int(b[col].sum()), len(b), int(a[col].sum()), len(a), method="newcomb", compare="diff")
         filas.append((nom, fmt(100 * a[col].mean(), 1), fmt(100 * b[col].mean(), 1),
@@ -421,6 +421,30 @@ def tabla_riesgos_competitivos(df: pd.DataFrame) -> pd.DataFrame:
                                         "Cierre sin cita: previo", "Cierre sin cita: posterior"])
 
 
+def carga_trabajo(df: pd.DataFrame) -> pd.DataFrame:
+    """Horas de personal liberadas [B5]. El tiempo de atención humana por solicitud de WhatsApp del periodo previo
+    (de la primera respuesta al cierre) se multiplica por las conversaciones del asistente sin intervención humana.
+    Es un tiempo transcurrido: si el personal atendía varios chats a la vez, sobrestima el trabajo activo."""
+    w = df[(df.post == 0) & (df.canal_inicio == "mensajeria")]
+    m = ((w.cierre - w.primera_respuesta).dt.total_seconds() / 60).dropna()
+    media, ee = m.mean(), m.std(ddof=1) / math.sqrt(len(m))
+    t = stats.t.ppf(0.975, len(m) - 1)
+    lo, hi = media - t * ee, media + t * ee
+    a = df[(df.post == 1) & (df.canal_inicio == "asistente")]
+    n_sin = int((a.derivada_humano.fillna(0) == 0).sum())
+    semanas = int(df.loc[df.post == 1, "semana_post"].nunique())
+    filas = [
+        ("Solicitudes de WhatsApp del periodo previo con primera respuesta y cierre, n", f"{len(m)} de {len(w)}"),
+        ("Atención humana por solicitud (primera respuesta al cierre), minutos, media (IC95 %)", fmt_ci(media, lo, hi, d=1)),
+        ("Atención humana por solicitud, minutos, mediana (RIC)", med_ric(m)),
+        ("Conversaciones del asistente sin intervención humana, n", f"{n_sin} de {len(a)}"),
+        ("Horas de personal liberadas en el periodo posterior (IC95 %)", fmt_ci(n_sin * media / 60, n_sin * lo / 60, n_sin * hi / 60, d=1)),
+        (f"Horas de personal liberadas por semana ({semanas} semanas) (IC95 %)",
+         fmt_ci(n_sin * media / 60 / semanas, n_sin * lo / 60 / semanas, n_sin * hi / 60 / semanas, d=1)),
+    ]
+    return pd.DataFrame(filas, columns=["Indicador", "Valor"])
+
+
 def tabla_muestra(df: pd.DataFrame, aud: pd.DataFrame) -> pd.DataFrame:
     """Comparación de la muestra auditada con las 915 conversaciones (representatividad)."""
     asis = df[df.canal_inicio == "asistente"].copy()
@@ -507,46 +531,73 @@ def figuras(df: pd.DataFrame, salida: Path) -> None:
     AZUL, NARANJA, TXT, TXT2 = "#257de0", "#f47230", "#191919", "#666666"
     plt.rcParams.update({"font.size": 9, "axes.edgecolor": TXT2, "axes.labelcolor": TXT, "xtick.color": TXT2,
                          "ytick.color": TXT2, "axes.spines.top": False, "axes.spines.right": False})
-    r = df[df.remoto == 1]
-    fig, ax = plt.subplots(figsize=(6.5, 3.8))
-    for p, nom, col in ((0, "Periodo previo (WhatsApp y teléfono)", AZUL), (1, "Periodo con asistente (asistente y teléfono)", NARANJA)):
-        g = r[r.post == p]
-        k = KaplanMeierFitter().fit(g.t_reserva, g.e_reserva)
-        sf = k.survival_function_.iloc[:, 0]
-        ax.step(sf.index, sf.values, where="post", color=col, lw=2, label=f"{nom}, n = {len(g)}")
     from matplotlib.ticker import FixedLocator, FixedFormatter, NullFormatter
-    ax.set_xscale("log"); ax.set_xlim(0.5, 300)
     tk = [0.5, 1, 2, 5, 10, 20, 50, 100, 200]
-    ax.xaxis.set_major_locator(FixedLocator(tk)); ax.xaxis.set_major_formatter(FixedFormatter([fmt(t, 1) if t < 1 else str(t) for t in tk]))
-    ax.xaxis.set_minor_formatter(NullFormatter())
-    ax.set_xlabel("Minutos desde el inicio de la solicitud (escala logarítmica)")
-    ax.set_ylabel("Proporción aún sin cita")
-    ax.grid(axis="y", color="#e5e5e5", lw=0.8)
-    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=1)
-    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: fmt(v, 1)))
-    fig.tight_layout(); fig.savefig(salida / "figura_km.png", dpi=300); plt.close(fig)
-
     s0 = df.attrs.get("s0", 6)
-    fig, ax = plt.subplots(figsize=(6.5, 3.8))
-    for rem, nom, col, mk in ((1, "Solicitudes remotas", AZUL, "o"), (0, "Solicitudes presenciales (control)", TXT2, "s")):
-        g = df[(df.remoto == rem) & (df.e_reserva == 1)]
-        w = g.groupby("semana").agg(med=("t_reserva", "median"), post=("post", "max")).reset_index()
-        ax.plot(w.semana + 1, w.med, mk, color=col, ms=6, label=nom)
-        for p in (0, 1):
-            ww = w[w.post == p]
-            b = np.polyfit(ww.semana, np.log(ww.med), 1)
-            ax.plot(ww.semana + 1, np.exp(np.polyval(b, ww.semana)), "-", color=col, lw=2)
-    ax.axvline(s0 + 0.5, color=TXT2, ls="--", lw=1)
-    ax.set_yscale("log"); ax.set_xticks(range(1, 2 * s0 + 1))
-    ax.set_ylim(2, 100)
-    ax.yaxis.set_major_locator(matplotlib.ticker.FixedLocator([2, 5, 10, 20, 50, 100]))
-    ax.yaxis.set_major_formatter(matplotlib.ticker.FixedFormatter(["2", "5", "10", "20", "50", "100"]))
-    ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-    ax.text(s0 + 0.6, 70, "Inicio del asistente (20/09/2026)", color=TXT2, fontsize=8)
-    ax.set_xlabel("Semana del estudio (1–6: previo; 7–12: con asistente)")
-    ax.set_ylabel("Mediana semanal del tiempo\nhasta la reserva (min, escala log)")
-    ax.grid(axis="y", color="#e5e5e5", lw=0.8); ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 0.08))
-    fig.tight_layout(); fig.savefig(salida / "figura_serie.png", dpi=300); plt.close(fig)
+    # Figuras 4 y 5: en español (PNG, manuscrito) y en inglés (TIFF RGB a 300 ppp, envío a Frontiers) [B7]
+    TEXTOS = {
+        "es": dict(dec=",", pre="Periodo previo (WhatsApp y teléfono)", post="Periodo con asistente (asistente y teléfono)",
+                   x_km="Minutos desde el inicio de la solicitud (escala logarítmica)", y_km="Proporción aún sin cita",
+                   rem="Solicitudes remotas", pres="Solicitudes presenciales (control)", ini="Inicio del asistente (20/09/2026)",
+                   x_s=f"Semana del estudio (1–{s0}: previo; {s0 + 1}–{2 * s0}: con asistente)",
+                   y_s="Mediana semanal del tiempo\nhasta la reserva (min, escala log)"),
+        "en": dict(dec=".", pre="Pre-assistant period (WhatsApp and telephone)", post="Assistant period (assistant and telephone)",
+                   x_km="Minutes from the start of the request (log scale)", y_km="Proportion still without an appointment",
+                   rem="Remote requests", pres="In-person requests (control)", ini="Assistant launch (20 Sep 2026)",
+                   x_s=f"Study week (1–{s0}: pre-assistant; {s0 + 1}–{2 * s0}: with assistant)",
+                   y_s="Weekly median time to\nbooking (min, log scale)"),
+    }
+
+    def guardar(fig, ruta: Path) -> None:
+        if ruta.suffix == ".tiff":
+            import io
+            from PIL import Image
+            buf = io.BytesIO(); fig.savefig(buf, format="png", dpi=300); buf.seek(0)
+            Image.open(buf).convert("RGB").save(ruta, dpi=(300, 300), compression="tiff_lzw")
+        else:
+            fig.savefig(ruta, dpi=300)
+        plt.close(fig)
+
+    r = df[df.remoto == 1]
+    for idioma, f4, f5 in (("es", "figura_km.png", "figura_serie.png"), ("en", "Figure4.tiff", "Figure5.tiff")):
+        L = TEXTOS[idioma]
+        num = (lambda v, d=1: fmt(v, d)) if idioma == "es" else (lambda v, d=1: f"{v:.{d}f}")
+        fig, ax = plt.subplots(figsize=(6.5, 3.8))
+        for p, nom, col in ((0, L["pre"], AZUL), (1, L["post"], NARANJA)):
+            g = r[r.post == p]
+            k = KaplanMeierFitter().fit(g.t_reserva, g.e_reserva)
+            sf = k.survival_function_.iloc[:, 0]
+            ax.step(sf.index, sf.values, where="post", color=col, lw=2, label=f"{nom}, n = {len(g)}")
+        ax.set_xscale("log"); ax.set_xlim(0.5, 300)
+        ax.xaxis.set_major_locator(FixedLocator(tk)); ax.xaxis.set_major_formatter(FixedFormatter([num(t) if t < 1 else str(t) for t in tk]))
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_xlabel(L["x_km"])
+        ax.set_ylabel(L["y_km"])
+        ax.grid(axis="y", color="#e5e5e5", lw=0.8)
+        ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=1)
+        ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: num(v)))
+        fig.tight_layout(); guardar(fig, salida / f4)
+
+        fig, ax = plt.subplots(figsize=(6.5, 3.8))
+        for rem, nom, col, mk in ((1, L["rem"], AZUL, "o"), (0, L["pres"], TXT2, "s")):
+            g = df[(df.remoto == rem) & (df.e_reserva == 1)]
+            w = g.groupby("semana").agg(med=("t_reserva", "median"), post=("post", "max")).reset_index()
+            ax.plot(w.semana + 1, w.med, mk, color=col, ms=6, label=nom)
+            for p in (0, 1):
+                ww = w[w.post == p]
+                b = np.polyfit(ww.semana, np.log(ww.med), 1)
+                ax.plot(ww.semana + 1, np.exp(np.polyval(b, ww.semana)), "-", color=col, lw=2)
+        ax.axvline(s0 + 0.5, color=TXT2, ls="--", lw=1)
+        ax.set_yscale("log"); ax.set_xticks(range(1, 2 * s0 + 1))
+        ax.set_ylim(2, 100)
+        ax.yaxis.set_major_locator(matplotlib.ticker.FixedLocator([2, 5, 10, 20, 50, 100]))
+        ax.yaxis.set_major_formatter(matplotlib.ticker.FixedFormatter(["2", "5", "10", "20", "50", "100"]))
+        ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        ax.text(s0 + 0.6, 70, L["ini"], color=TXT2, fontsize=8)
+        ax.set_xlabel(L["x_s"])
+        ax.set_ylabel(L["y_s"])
+        ax.grid(axis="y", color="#e5e5e5", lw=0.8); ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 0.08))
+        fig.tight_layout(); guardar(fig, salida / f5)
 
     # Figura S1 [B4]: incidencia acumulada de cita (línea continua) y de cierre sin cita (discontinua)
     cif = riesgos_competitivos(df)
@@ -590,6 +641,7 @@ def analizar(a) -> None:
     T["tablaS3_muestra"] = tabla_muestra(df, aud)
     T["tablaS4_equidad"] = tabla_equidad(df)
     T["tablaS5_riesgos_competitivos"] = tabla_riesgos_competitivos(df)
+    T["carga_trabajo"] = carga_trabajo(df)
     flujo = []
     for p in ("previo", "posterior"):
         g = df[df.periodo == p]
@@ -614,7 +666,7 @@ def analizar(a) -> None:
         md += [f"## {nom}", "", t.to_markdown(index=False), ""]
     md += ["## Modelo primario completo (lifelines)", "", "```", m.summary.to_string(), "```"]
     (salida / "resultados.md").write_text("\n".join(md), encoding="utf-8")
-    print(f"Listo: {len(T)} tablas y 3 figuras en {salida.resolve()}")
+    print(f"Listo: {len(T)} tablas y 5 figuras en {salida.resolve()}")
 
 
 def main() -> None:
