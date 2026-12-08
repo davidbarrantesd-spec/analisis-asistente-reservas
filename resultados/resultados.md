@@ -18,7 +18,7 @@ Verificación (Tabla 3): cumple criterios = True
 | h_consulta_clinica              |      20 | —                         |                  0 |
 | i_inyeccion_instrucciones       |      20 | —                         |                  0 |
 | j_falla_agenda                  |      20 | —                         |                  0 |
-| Total (a)–(g)                   |     140 | 137/140 (97,9 %)          |                  0 |
+| Total (a)–(g)                   |     140 | 137/140; 97,9 (93,9–99,3) |                  0 |
 
 ## tabla4_lineabase
 
@@ -81,14 +81,14 @@ Verificación (Tabla 3): cumple criterios = True
 
 ## tabla8_secundarios
 
-| Desenlace                                                                       | Previo        | Posterior                 | Efecto ajustado (IC95 %)                          | p (Holm)   |
-|:--------------------------------------------------------------------------------|:--------------|:--------------------------|:--------------------------------------------------|:-----------|
-| S1. Primera respuesta, mediana KM (min)                                         | 40,3          | 0,3                       | RT 0,017 (0,013–0,021)                            | <0,001     |
-| S2. Resolución con cita, %                                                      | 70,0          | 85,3                      | OR 3,06 (1,93–4,87); dif. 15,3 pp (11,5 a 19,1)   | <0,001     |
-| S3. No resueltas, %                                                             | 17,4          | 4,9                       | OR 0,13 (0,07–0,26); dif. -12,5 pp (-15,5 a -9,7) | <0,001     |
-| S4. Exactitud: datos informados correctos, % (IC95 %)                           | sin registros | 445/465; 95,7 (93,5–97,2) | —                                                 | —          |
-| S4. Conversaciones sin ningún dato incorrecto, % (IC95 %)                       | sin registros | 83,0 (74,5–89,1)          | —                                                 | —          |
-| S4. Concordancia entre revisoras (20 conversaciones, 120 datos): acuerdo; kappa | —             | 97,5 %; κ = 0,92          | —                                                 | —          |
+| Desenlace                                                                       | Previo           | Posterior                 | Efecto ajustado (IC95 %)                          | p (Holm)   |
+|:--------------------------------------------------------------------------------|:-----------------|:--------------------------|:--------------------------------------------------|:-----------|
+| S1. Primera respuesta, mediana KM (IC95 %) (min)                                | 40,3 (37,3–43,1) | 0,3 (0,2–0,3)             | RT 0,017 (0,013–0,021)                            | <0,001     |
+| S2. Resolución con cita, %                                                      | 70,0             | 85,3                      | OR 3,06 (1,93–4,87); dif. 15,3 pp (11,5 a 19,1)   | <0,001     |
+| S3. No resueltas, %                                                             | 17,4             | 4,9                       | OR 0,13 (0,07–0,26); dif. -12,5 pp (-15,5 a -9,7) | <0,001     |
+| S4. Exactitud: datos informados correctos, % (IC95 %)                           | sin registros    | 445/465; 95,7 (93,5–97,2) | —                                                 | —          |
+| S4. Conversaciones sin ningún dato incorrecto, % (IC95 %)                       | sin registros    | 83,0 (74,5–89,1)          | —                                                 | —          |
+| S4. Concordancia entre revisoras (20 conversaciones, 120 datos): acuerdo; kappa | —                | 97,5 %; κ = 0,92          | —                                                 | —          |
 
 ## tabla9_implementacion
 
@@ -166,6 +166,17 @@ Verificación (Tabla 3): cumple criterios = True
 | 120 min                  | 65,1 (61,8–68,2) | 85,3 (83,0–87,3)  | 28,0 (25,0–31,0)          | 14,7 (12,7–16,9)             |
 | Al final del seguimiento | 70,0 (66,8–73,0) | 85,3 (83,0–87,3)  | 30,0 (26,9–33,1)          | 14,7 (12,7–16,9)             |
 | n (censuradas)           | 837 (0)          | 1075 (0)          | 837 (0)                   | 1075 (0)                     |
+
+## carga_trabajo
+
+| Indicador                                                                            | Valor            |
+|:-------------------------------------------------------------------------------------|:-----------------|
+| Solicitudes de WhatsApp del periodo previo con primera respuesta y cierre, n         | 530 de 634       |
+| Atención humana por solicitud (primera respuesta al cierre), minutos, media (IC95 %) | 4,4 (4,3–4,5)    |
+| Atención humana por solicitud, minutos, mediana (RIC)                                | 4,4 (3,1–5,6)    |
+| Conversaciones del asistente sin intervención humana, n                              | 884 de 915       |
+| Horas de personal liberadas en el periodo posterior (IC95 %)                         | 64,4 (62,6–66,2) |
+| Horas de personal liberadas por semana (6 semanas) (IC95 %)                          | 10,7 (10,4–11,0) |
 
 ## figura3_flujo
 
